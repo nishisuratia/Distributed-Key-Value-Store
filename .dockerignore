@@ -1,0 +1,9 @@
+data/
+*.db
+bin/
+.git/
+*.md
+k8s/
+test/
+benchmark/
+

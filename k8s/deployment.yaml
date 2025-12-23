@@ -1,0 +1,97 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: kvstore
+  labels:
+    app: kvstore
+spec:
+  replicas: 5
+  selector:
+    matchLabels:
+      app: kvstore
+  template:
+    metadata:
+      labels:
+        app: kvstore
+    spec:
+      containers:
+      - name: kvstore
+        image: kvstore:latest
+        ports:
+        - containerPort: 8080
+          name: raft
+        - containerPort: 9090
+          name: grpc
+        env:
+        - name: NODE_ID
+          valueFrom:
+            fieldRef:
+              fieldPath: metadata.name
+        - name: ADDRESS
+          value: "0.0.0.0:8080"
+        - name: GRPC_ADDR
+          value: "0.0.0.0:9090"
+        - name: DATA_DIR
+          value: "/data"
+        - name: REPLICATION
+          value: "3"
+        volumeMounts:
+        - name: data
+          mountPath: /data
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "500m"
+          limits:
+            memory: "2Gi"
+            cpu: "2000m"
+        livenessProbe:
+          tcpSocket:
+            port: 9090
+          initialDelaySeconds: 30
+          periodSeconds: 10
+        readinessProbe:
+          tcpSocket:
+            port: 9090
+          initialDelaySeconds: 10
+          periodSeconds: 5
+      volumes:
+      - name: data
+        emptyDir: {}
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kvstore
+  labels:
+    app: kvstore
+spec:
+  type: ClusterIP
+  ports:
+  - port: 8080
+    targetPort: 8080
+    name: raft
+  - port: 9090
+    targetPort: 9090
+    name: grpc
+  selector:
+    app: kvstore
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: kvstore-headless
+  labels:
+    app: kvstore
+spec:
+  clusterIP: None
+  ports:
+  - port: 8080
+    targetPort: 8080
+    name: raft
+  - port: 9090
+    targetPort: 9090
+    name: grpc
+  selector:
+    app: kvstore
+
