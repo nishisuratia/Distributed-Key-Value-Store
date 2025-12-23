@@ -246,4 +246,3 @@ Contributions are welcome! Please open an issue or submit a pull request.
 - Built on [Hashicorp Raft](https://github.com/hashicorp/raft) for consensus
 - Uses consistent hashing for efficient sharding
 - Inspired by distributed systems like etcd and Consul
-
